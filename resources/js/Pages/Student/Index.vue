@@ -2,11 +2,17 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head } from '@inertiajs/vue3';
 import Pagination from '@/Components/Pagination.vue';
-defineProps({
+import { onMounted } from 'vue';
+const props = defineProps({
     students: {
         type: Object,
         required: true,
     },
+});
+onMounted(() => {
+    console.log('Students Data:', props.students);
+    console.log('Has links?', props.students.links);
+    console.log('Has meta?', props.students.meta);
 });
 </script>
 
@@ -31,6 +37,7 @@ defineProps({
                 </tr>
             </thead>
             <tbody>
+
                 <tr v-for="student in students.data" :key="student.id" class="border-b hover:bg-gray-50">
                     <td class="px-4 py-2">{{ student.id }}</td>
                     <td class="px-4 py-2">{{ student.name }}</td>
@@ -40,12 +47,12 @@ defineProps({
                     <td class="px-4 py-2">{{ student.created_at }}</td>
                 </tr>
             </tbody>
-        </table>
+            </table>
                 </div>
+                <Pagination :data="students" />
             </div>
         </div>
-<pre>{{ students }}</pre>
-    <Pagination :links="students.links" />
+
 
 </AuthenticatedLayout>
 </template>

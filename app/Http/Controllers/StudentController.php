@@ -12,11 +12,9 @@ class StudentController extends Controller
     {
         $students = Student::with(['class', 'section'])->paginate(10);
 
-        return inertia('Students/Index', [
-            'students' => [
-                'data' => StudentResource::collection($students),
-                'links' => $students->links(),
-            ],
+        return inertia('Student/Index', [
+            'students' =>  StudentResource::collection($students),
+
         ]);
     }
 }

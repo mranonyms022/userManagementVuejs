@@ -1,32 +1,108 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
 
-defineProps({
-    links: {
-        type: Array,
-        required: true
+const props = defineProps({
+    data: {
+        type: Object,
+        default: () => ({ meta: {}, links: {} })  // ✅ Default value
     }
 });
 </script>
 
 <template>
-  <div class="flex justify-center space-x-1 mt-4">
-    <template v-for="(link, index) in links" :key="index">
-      <Link
-        v-if="link && link.url"
-        :href="link.url"
-        v-html="link.label"
-        class="px-4 py-2 border rounded bg-white hover:bg-gray-100"
-        :class="{ 'bg-blue-500 text-white': link.active }"
-      />
+    <!-- ✅ v-if se check karo pehle data exist karta hai ya nahi -->
+    <div v-if="data && data.meta && data.links && data.meta.total > 0"
+         class="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6">
 
-      <!-- Disabled link -->
-      <span
-        v-else
-        v-html="link?.label"
-        class="px-4 py-2 border rounded opacity-50 cursor-not-allowed"
-      />
-    </template>
-  </div>
+        <!-- Mobile View -->
+        <div class="flex-1 flex justify-between sm:hidden">
+            <Link
+                v-if="data.links.prev"
+                :href="data.links.prev"
+                class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
+            >
+                Previous
+            </Link>
+            <span v-else class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-400 bg-gray-100 cursor-not-allowed">
+                Previous
+            </span>
+
+            <Link
+                v-if="data.links.next"
+                :href="data.links.next"
+                class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
+            >
+                Next
+            </Link>
+            <span v-else class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-400 bg-gray-100 cursor-not-allowed">
+                Next
+            </span>
+        </div>
+
+        <!-- Desktop View -->
+        <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+            <!-- Results Info -->
+            <div>
+                <p class="text-sm text-gray-700">
+                    Showing
+                    <span class="font-medium">{{ data.meta.from || 0 }}</span>
+                    to
+                    <span class="font-medium">{{ data.meta.to || 0 }}</span>
+                    of
+                    <span class="font-medium">{{ data.meta.total || 0 }}</span>
+                    results
+                </p>
+            </div>
+
+            <!-- Pagination Buttons -->
+            <div>
+                <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px">
+                    <!-- Previous Button -->
+                    <Link
+                        v-if="data.links.prev"
+                        :href="data.links.prev"
+                        class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50"
+                    >
+                        <span class="sr-only">Previous</span>
+                        <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
+                        </svg>
+                    </Link>
+                    <span
+                        v-else
+                        class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-gray-100 text-sm font-medium text-gray-400 cursor-not-allowed"
+                    >
+                        <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
+                        </svg>
+                    </span>
+
+                    <!-- Current Page -->
+                    <span class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-blue-600 text-sm font-medium text-white">
+                        {{ data.meta.current_page || 1 }}
+                    </span>
+
+                    <!-- Next Button -->
+                    <Link
+                        v-if="data.links.next"
+                        :href="data.links.next"
+                        class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50"
+                    >
+                        <span class="sr-only">Next</span>
+                        <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+                        </svg>
+                    </Link>
+                    <span
+                        v-else
+                        class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-gray-100 text-sm font-medium text-gray-400 cursor-not-allowed"
+                    >
+                        <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+                        </svg>
+                    </span>
+                </nav>
+            </div>
+        </div>
+    </div>
 </template>
-

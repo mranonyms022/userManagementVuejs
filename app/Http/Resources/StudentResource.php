@@ -25,4 +25,12 @@ class StudentResource extends JsonResource
             // 'pagination'=>
         ];
     }
+
+    /**
+     * Customize the paginated resource response.
+     */
+    public function paginationInformation($request, $paginated, $default)
+    {
+        return $default;
+    }
 }
